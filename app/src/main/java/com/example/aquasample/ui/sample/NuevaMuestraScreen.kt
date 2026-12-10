@@ -47,6 +47,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.GridOn
@@ -78,6 +79,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -90,6 +92,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -100,6 +103,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.aquasample.R
 import com.example.aquasample.data.local.entity.CentroCultivoEntity
 import com.example.aquasample.data.local.entity.TramoEntity
 import com.example.aquasample.ui.camera.CameraCaptureDialog
@@ -124,6 +128,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private val TAGS = listOf("ValvasSanas", "SinFouling", "SustratoAdecuado", "CrecimientoOptimo")
+
+private val FONDOS_CENTRO = listOf(
+    R.drawable.bg_mar_1,
+    R.drawable.bg_mar_2,
+    R.drawable.bg_mar_3,
+    R.drawable.bg_mar_4
+)
 
 /**
  * Registro de muestra como asistente de tres pasos: ubicación, mediciones y
@@ -345,6 +356,69 @@ private fun decodeSampledBitmap(file: File, maxDimension: Int): Bitmap? {
 }
 
 @Composable
+private fun CentroCard(
+    nombre: String,
+    fondo: Int,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = MaterialTheme.shapes.medium
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(84.dp)
+            .clip(shape)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+    ) {
+        Image(
+            painter = painterResource(id = fondo),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .matchParentSize()
+                .blur(3.dp)
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(Color.Black.copy(alpha = 0.2f))
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = Spacing.lg),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.LocationOn,
+                contentDescription = null,
+                tint = Color.White
+            )
+            Spacer(Modifier.width(Spacing.md))
+            Text(
+                text = nombre,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.CheckCircle,
+                    contentDescription = "Seleccionado",
+                    tint = Color.White
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun LocationStep(
     state: SampleUiState,
     centros: List<CentroCultivoEntity>,
@@ -356,16 +430,30 @@ private fun LocationStep(
     val tramoSeleccionado = tramosDelCentro.firstOrNull { it.id == state.tramoId }
 
     AquaCard {
-        AquaDropdownField(
-            label = "Concesión / Centro",
-            selected = state.concesion,
-            options = centros.map { it.nombre },
-            onSelected = { nombre ->
-                centros.firstOrNull { it.nombre == nombre }?.let(onCentroSelected)
-            },
-            placeholder = "Seleccionar centro"
+        Text(
+            text = "Concesión / Centro",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(Spacing.md))
+        Spacer(Modifier.height(Spacing.sm))
+        if (centros.isEmpty()) {
+            Text(
+                text = "No hay centros registrados.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            centros.forEachIndexed { index, centro ->
+                CentroCard(
+                    nombre = centro.nombre,
+                    fondo = FONDOS_CENTRO[index % FONDOS_CENTRO.size],
+                    selected = state.concesion == centro.nombre,
+                    onClick = { onCentroSelected(centro) }
+                )
+                Spacer(Modifier.height(Spacing.sm))
+            }
+        }
+        Spacer(Modifier.height(Spacing.sm))
         AquaDropdownField(
             label = "Tramo",
             selected = tramoSeleccionado?.let { "${it.tren} · ${it.linea}" }.orEmpty(),
