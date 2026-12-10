@@ -56,11 +56,8 @@ class SampleValidatorTest {
     }
 
     @Test
-    fun `medicion exige al menos un calibre`() {
-        assertEquals(
-            "Registra al menos una medición de calibre.",
-            SampleValidator.validateMeasurement("30", List(30) { "" })
-        )
+    fun medicionOpcionalSinCalibre() {
+        assertNull(SampleValidator.validateMeasurement("30", List(30) { "" }))
     }
 
     @Test

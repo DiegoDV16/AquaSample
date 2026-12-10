@@ -12,6 +12,10 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/** Formatea el calibre; una muestra sin mediciones se muestra como “—”. */
+private fun formatCalibre(value: Double): String =
+    if (value > 0.0) String.format(Locale.US, "%.2f", value) else "—"
+
 /** Reporte consolidado de varias muestras (jornada o centro) en PDF o CSV. */
 class JourneyReportGenerator(private val context: Context) {
 
@@ -57,7 +61,7 @@ class JourneyReportGenerator(private val context: Context) {
                 detalle.centroNombre ?: muestra.concesion,
                 "${muestra.tren} / ${muestra.linea}",
                 muestra.conteoManual,
-                String.format(Locale.US, "%.2f", muestra.averageCalibre),
+                formatCalibre(muestra.averageCalibre),
                 muestra.estado,
                 detalle.operadorNombreCompleto ?: muestra.operatorAlias
             )
@@ -238,7 +242,7 @@ object JourneyCsv {
                 muestra.tren,
                 muestra.linea,
                 muestra.conteoManual,
-                String.format(Locale.US, "%.2f", muestra.averageCalibre),
+                formatCalibre(muestra.averageCalibre),
                 muestra.estado,
                 detalle.operadorNombreCompleto ?: muestra.operatorAlias,
                 muestra.observaciones

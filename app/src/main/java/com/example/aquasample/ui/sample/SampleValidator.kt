@@ -40,8 +40,7 @@ object SampleValidator {
 
     fun validateMeasurement(conteo: String, calibres: List<String>): String? = when {
         !isPositiveNumber(conteo) -> "Ingresa un conteo de individuos mayor que 0."
-        calibres.count { it.toDoubleOrNull() != null } == 0 ->
-            "Registra al menos una medición de calibre."
+        // El calibre es opcional: no se exige ninguna medición.
         else -> null
     }
 

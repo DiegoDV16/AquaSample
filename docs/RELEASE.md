@@ -1,4 +1,4 @@
-# APK firmada · AquaSample 1.0.27
+# APK firmada · AquaSample 1.0.28
 
 **Equipo:** Diego Andrés Soto Barría · Vicente Javier Hernández Pardo
 
@@ -6,13 +6,13 @@
 
 | Dato | Valor |
 |---|---|
-| Archivo | `dist/AquaSample-1.0.27-release.apk` |
+| Archivo | `dist/AquaSample-1.0.28-release.apk` |
 | Tamaño | 22.916.619 bytes |
-| `versionName` | 1.0.27 |
-| `versionCode` | 28 |
-| SHA-256 | `ad636f0a85dcfa6181750caa8e045eb699279a08197e9feab6286be54207860c` |
+| `versionName` | 1.0.28 |
+| `versionCode` | 29 |
+| SHA-256 | `fafad251224869741cf736df17ae696fc60c2e253da2ef62f45a5fd9c5e00c7f` |
 
-El hash también está en `dist/AquaSample-1.0.27-release.apk.sha256`.
+El hash también está en `dist/AquaSample-1.0.28-release.apk.sha256`.
 
 ## Firma
 
@@ -34,19 +34,19 @@ El hash también está en `dist/AquaSample-1.0.27-release.apk.sha256`.
 ## Verificar el APK
 
 ```powershell
-Get-FileHash dist\AquaSample-1.0.27-release.apk -Algorithm SHA256
+Get-FileHash dist\AquaSample-1.0.28-release.apk -Algorithm SHA256
 ```
 
 Debe coincidir con:
 
 ```text
-ad636f0a85dcfa6181750caa8e045eb699279a08197e9feab6286be54207860c
+fafad251224869741cf736df17ae696fc60c2e253da2ef62f45a5fd9c5e00c7f
 ```
 
 ## Instalar
 
 ```powershell
-adb install -r dist\AquaSample-1.0.27-release.apk
+adb install -r dist\AquaSample-1.0.28-release.apk
 ```
 
 O copiar el APK al teléfono y permitir la instalación desde orígenes desconocidos.
@@ -71,7 +71,7 @@ app/build/outputs/apk/release/app-release.apk
 
 ```powershell
 & "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0\apksigner.bat" `
-  verify --verbose --print-certs dist\AquaSample-1.0.27-release.apk
+  verify --verbose --print-certs dist\AquaSample-1.0.28-release.apk
 ```
 
 Debe indicar `Verified using v2 scheme: true`.

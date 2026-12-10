@@ -590,7 +590,7 @@ private fun MeasurementStep(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Matriz de calibre (mm)",
+                text = "Matriz de calibre (mm) · opcional",
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -602,7 +602,7 @@ private fun MeasurementStep(
             )
         }
         Text(
-            text = "Puedes completar solo las mediciones que alcances a tomar.",
+            text = "Opcional: completa solo las mediciones que alcances a tomar.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -981,7 +981,11 @@ private fun AddPhotoTile(
 @Composable
 private fun SampleSummaryCard(state: SampleUiState) {
     val location = listOf(state.linea, state.tren).filter { it.isNotBlank() }.joinToString(" · ")
-    val calibre = String.format(Locale.getDefault(), "%.1f mm", state.averageCalibre)
+    val calibre = if (state.averageCalibre > 0.0) {
+        String.format(Locale.getDefault(), "%.1f mm", state.averageCalibre)
+    } else {
+        "Sin calibre"
+    }
 
     AquaCard {
         Text(

@@ -115,7 +115,11 @@ class PdfReportGenerator(private val context: Context) {
         y = row(
             canvas,
             "Calibre promedio",
-            String.format(Locale.getDefault(), "%.1f mm", muestra.averageCalibre),
+            if (muestra.averageCalibre > 0.0) {
+                String.format(Locale.getDefault(), "%.1f mm", muestra.averageCalibre)
+            } else {
+                "Sin calibre registrado"
+            },
             y
         )
         y = row(canvas, "Índice de condición", ConditionIndex.label(muestra.averageCalibre), y)
