@@ -13,11 +13,11 @@ Aplicación Android para digitalizar el muestreo de choritos (*Mytilus chilensis
 
 | Recurso | Enlace |
 |---|---|
-| APK firmada 1.0.25 | [AquaSample-1.0.25-release.apk](https://github.com/DiegoDV16/AquaSample/raw/v1.0.25/dist/AquaSample-1.0.25-release.apk) |
+| APK firmada 1.0.26 | [AquaSample-1.0.26-release.apk](https://github.com/DiegoDV16/AquaSample/raw/v1.0.26/dist/AquaSample-1.0.26-release.apk) |
 | Backend en Render | https://aquasample-backend.onrender.com/ |
 | Swagger público | https://aquasample-backend.onrender.com/swagger-ui.html |
 | Repositorio | https://github.com/DiegoDV16/AquaSample |
-| Informe de estado v9 | [AquaSample-Estado-del-Sistema-v10.docx](docs/informe/AquaSample-Estado-del-Sistema-v10.docx) |
+| Informe de estado v9 | [AquaSample-Estado-del-Sistema-v11.docx](docs/informe/AquaSample-Estado-del-Sistema-v11.docx) |
 | OpenAPI | [docs/openapi.json](docs/openapi.json) |
 
 ## Problema y solución
@@ -132,7 +132,7 @@ El servicio `aquasample-backend` aparece **Deployed**, con runtime **Docker** y 
 - Historial con búsqueda, filtros, agrupación y comparación de períodos.
 - Dashboard con distribución por estado y evolución del calibre.
 - Detalle con trazabilidad, fotos, validación y edición.
-- Exportación PDF por muestra y PDF consolidado de jornada.
+- Exportación PDF por muestra con **todas las fotos** (una página por evidencia) y PDF consolidado con anexo fotográfico.
 - CSV compatible con Excel y reporte de jornada.
 - Respaldo/restauración `.aquabackup` con fotos.
 - Tema claro/oscuro y perfil de terreno.
@@ -351,14 +351,14 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 
 | Dato | Valor |
 |---|---|
-| Versión | 1.0.25 (`versionCode` 26) |
-| Archivo | [dist/AquaSample-1.0.25-release.apk](dist/AquaSample-1.0.25-release.apk) |
+| Versión | 1.0.26 (`versionCode` 27) |
+| Archivo | [dist/AquaSample-1.0.26-release.apk](dist/AquaSample-1.0.26-release.apk) |
 | Tamaño | 22.916.583 bytes |
-| SHA-256 | `7f2009a868fb6432f340c291bbc4a88275f53e93bb261ca8693f9c7eabdceb48` |
+| SHA-256 | `f32af9f143e99c5defa2f6b118334f9a9fa846bfa33248e7e266e9ecc28f9ead` |
 | Firma | APK Signature Scheme v2 |
-| Tag | `v1.0.25` |
+| Tag | `v1.0.26` |
 
-- Descarga directa: https://github.com/DiegoDV16/AquaSample/raw/v1.0.25/dist/AquaSample-1.0.25-release.apk
+- Descarga directa: https://github.com/DiegoDV16/AquaSample/raw/v1.0.26/dist/AquaSample-1.0.26-release.apk
 - Instrucciones: [docs/RELEASE.md](docs/RELEASE.md)
 - El keystore y `keystore.properties` quedan fuera del repositorio.
 
@@ -384,7 +384,7 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 
 | Requisito | Evidencia |
 |---|---|
-| App funcional | APK 1.0.25 + flujo completo en capturas (login → muestra → historial → PDF) |
+| App funcional | APK 1.0.26 + flujo completo en capturas (login → muestra → historial → PDF) |
 | Login por rol | `docs/screenshots/01-login.png`, `22-login-operador.png`, `23-login-aquasample.png` |
 | Muestreo y fotos | `04-nueva-muestra-paso1.png` a `08-validacion-foto.png` |
 | Historial y dashboard | `09-historial.png`, `19-dashboard-graficos.png`, `20-historial-comparacion.png` |
@@ -393,10 +393,10 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 | API y Swagger | `40-swagger.png`, `41-render-health.png`, [docs/API.md](docs/API.md), [docs/openapi.json](docs/openapi.json) |
 | API externa | `42-open-meteo.png`; Open-Meteo Marine/Forecast en formulario de muestra |
 | Pruebas | 87 + 6 + 6; reporte HTML en `app/build/reports/tests/` |
-| APK firmada | Hash SHA-256, tag `v1.0.25`, `docs/RELEASE.md` |
+| APK firmada | Hash SHA-256, tag `v1.0.26`, `docs/RELEASE.md` |
 | Despliegue | Render + `Dockerfile` + `render.yaml`; [docs/RENDER.md](docs/RENDER.md), `43-render-dashboard.png` |
 | Modificación en vivo | [docs/ENSAYO-MODIFICACION.md](docs/ENSAYO-MODIFICACION.md) |
-| Informe técnico | [Informe v10](docs/informe/AquaSample-Estado-del-Sistema-v10.docx) |
+| Informe técnico | [Informe v11](docs/informe/AquaSample-Estado-del-Sistema-v11.docx) |
 
 ## Documentación
 
@@ -412,7 +412,7 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 - [Ensayo de modificación en vivo](docs/ENSAYO-MODIFICACION.md)
 - [Trello](docs/TRELLO.md)
 - [Backend](backend/README.md)
-- [Informe de estado v9](docs/informe/AquaSample-Estado-del-Sistema-v10.docx)
+- [Informe de estado v9](docs/informe/AquaSample-Estado-del-Sistema-v11.docx)
 
 ## Estado y limitaciones
 

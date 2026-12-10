@@ -73,6 +73,30 @@ class JourneyReportGenerator(private val context: Context) {
 
         drawFooter(canvas, pageNumber)
         document.finishPage(page)
+
+        // Anexo: una página por cada fotografía de cada muestra.
+        var photoPageNumber = pageNumber
+        samples.forEach { detalle ->
+            val total = detalle.muestra.fotos.size
+            detalle.muestra.fotos.forEachIndexed { index, path ->
+                val bitmap = decodePhoto(path) ?: return@forEachIndexed
+                photoPageNumber++
+                val photoPage = document.startPage(
+                    PdfDocument.PageInfo.Builder(842, 595, photoPageNumber).create()
+                )
+                drawPhotoPage(
+                    photoPage.canvas,
+                    bitmap,
+                    detalle.muestra.id,
+                    index + 1,
+                    total,
+                    photoPageNumber
+                )
+                document.finishPage(photoPage)
+                bitmap.recycle()
+            }
+        }
+
         file.outputStream().use { document.writeTo(it) }
         document.close()
         file
@@ -127,6 +151,74 @@ class JourneyReportGenerator(private val context: Context) {
             isAntiAlias = true
         }
         canvas.drawText("AquaSample · página $page", 20f, 585f, paint)
+    }
+
+    private fun drawPhotoPage(
+        canvas: android.graphics.Canvas,
+        bitmap: android.graphics.Bitmap,
+        sampleId: String,
+        photoNumber: Int,
+        totalPhotos: Int,
+        pageNumber: Int
+    ) {
+        val title = Paint().apply {
+            color = Color.rgb(0, 90, 140)
+            textSize = 14f
+            isFakeBoldText = true
+            isAntiAlias = true
+        }
+        canvas.drawText(
+            "Evidencia fotográfica · $sampleId · Foto $photoNumber/$totalPhotos",
+            20f,
+            30f,
+            title
+        )
+
+        val availableWidth = 802f
+        val availableHeight = 500f
+        val scale = minOf(availableWidth / bitmap.width, availableHeight / bitmap.height)
+        val drawWidth = bitmap.width * scale
+        val drawHeight = bitmap.height * scale
+        val left = 20f + (availableWidth - drawWidth) / 2f
+        val top = 45f
+
+        canvas.drawBitmap(
+            bitmap,
+            null,
+            android.graphics.RectF(left, top, left + drawWidth, top + drawHeight),
+            Paint().apply { isFilterBitmap = true }
+        )
+        canvas.drawRect(
+            left,
+            top,
+            left + drawWidth,
+            top + drawHeight,
+            Paint().apply {
+                style = Paint.Style.STROKE
+                strokeWidth = 1f
+                color = Color.LTGRAY
+            }
+        )
+        drawFooter(canvas, pageNumber)
+    }
+
+    private fun decodePhoto(path: String): android.graphics.Bitmap? {
+        val file = File(path)
+        if (!file.exists()) return null
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > 1600 || bounds.outHeight / sampleSize > 1600) {
+            sampleSize *= 2
+        }
+        return runCatching {
+            android.graphics.BitmapFactory.decodeFile(
+                path,
+                android.graphics.BitmapFactory.Options().apply { inSampleSize = sampleSize }
+            )
+        }.getOrNull()
     }
 }
 

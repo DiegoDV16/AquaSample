@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 /**
  * Genera un informe PDF de una muestra con PdfDocument (sin dependencias externas).
  * Incluye identificación, ubicación, conteo, matriz de calibre, observaciones y
- * una página con la primera fotografía disponible.
+ * una página por cada fotografía disponible.
  */
 class PdfReportGenerator(private val context: Context) {
 
@@ -44,17 +44,21 @@ class PdfReportGenerator(private val context: Context) {
         drawFirstPage(page.canvas, muestra, centroNombre, operadorNombre)
         document.finishPage(page)
 
-        val photoPath = muestra.fotos.firstOrNull()
-        if (photoPath != null) {
-            val bitmap = decodePhoto(photoPath)
-            if (bitmap != null) {
-                val photoPage = document.startPage(
-                    PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, 2).create()
-                )
-                drawPhotoPage(photoPage.canvas, bitmap, muestra.id)
-                document.finishPage(photoPage)
-                bitmap.recycle()
-            }
+        val totalPhotos = muestra.fotos.size
+        muestra.fotos.forEachIndexed { index, photoPath ->
+            val bitmap = decodePhoto(photoPath) ?: return@forEachIndexed
+            val photoPage = document.startPage(
+                PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, index + 2).create()
+            )
+            drawPhotoPage(
+                photoPage.canvas,
+                bitmap,
+                muestra.id,
+                index + 1,
+                totalPhotos
+            )
+            document.finishPage(photoPage)
+            bitmap.recycle()
         }
 
         FileOutputStream(file).use { output -> document.writeTo(output) }
@@ -150,16 +154,27 @@ class PdfReportGenerator(private val context: Context) {
         canvas.drawText("Generado el $generated · Uso interno ALDEMAR SpA", 40f, footerY, textPaint(8f, muted))
     }
 
-    private fun drawPhotoPage(canvas: Canvas, bitmap: android.graphics.Bitmap, sampleId: String) {
-        canvas.drawText("Evidencia fotográfica · $sampleId", 40f, 60f, textPaint(16f, primary, bold = true))
+    private fun drawPhotoPage(
+        canvas: Canvas,
+        bitmap: android.graphics.Bitmap,
+        sampleId: String,
+        photoNumber: Int,
+        totalPhotos: Int
+    ) {
+        canvas.drawText(
+            "Evidencia fotográfica · $sampleId · Foto $photoNumber/$totalPhotos",
+            40f,
+            60f,
+            textPaint(16f, primary, bold = true)
+        )
 
         val availableWidth = CONTENT_WIDTH
-        val availableHeight = PAGE_HEIGHT - 180f
+        val availableHeight = PAGE_HEIGHT - 150f
         val scale = minOf(availableWidth / bitmap.width, availableHeight / bitmap.height)
         val drawWidth = bitmap.width * scale
         val drawHeight = bitmap.height * scale
         val left = 40f + (availableWidth - drawWidth) / 2f
-        val top = 90f
+        val top = 80f
 
         canvas.drawBitmap(
             bitmap,
@@ -177,6 +192,12 @@ class PdfReportGenerator(private val context: Context) {
                 strokeWidth = 1f
                 color = line
             }
+        )
+        canvas.drawText(
+            "Foto $photoNumber de $totalPhotos",
+            40f,
+            PAGE_HEIGHT - 30f,
+            textPaint(9f, muted)
         )
     }
 
