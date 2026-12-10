@@ -43,9 +43,15 @@ curl.exe -H "Authorization: Bearer TU_TOKEN" `
   https://aquasample-backend.onrender.com/api/muestras
 ```
 
-Swagger UI **no declara el esquema Bearer**, así que no muestra el botón
-**Authorize**. Los endpoints protegidos se prueban con `curl` o agregando el
-esquema al `OpenApiConfig`.
+Swagger UI incluye el botón **Authorize** con esquema Bearer JWT.
+
+1. Ejecuta `POST /api/auth/login` y copia el `token`.
+2. Pulsa **Authorize**.
+3. Pega el token **sin** la palabra `Bearer`.
+4. Pulsa **Authorize** y luego **Close**.
+5. Ya puedes ejecutar `GET /api/usuarios` o cualquier ruta protegida.
+
+También puedes usar `curl`:
 
 ## Flujo recomendado para la defensa
 
