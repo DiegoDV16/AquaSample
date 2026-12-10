@@ -227,7 +227,7 @@ def cover(doc):
         ("Documento", "Estado del sistema · versión 1.0"),
         ("Fecha", "22 de noviembre de 2026"),
         ("Repositorio", "github.com/DiegoDV16/AquaSample (público)"),
-        ("Commit auditado", "main · 9074fb2 (diagnostico de sync y APK 1.0.21)"),
+        ("Commit auditado", "main · ef21226 (fondo de centros y APK 1.0.25)"),
         ("Plataforma", "Android · Kotlin 2.0.21 · Jetpack Compose · Material 3"),
         ("Backend", "Spring Boot 3.5.16 · H2 · springdoc 2.8.13"),
         ("Verificación", "App + backend en emulador, con sincronización offline y online"),
@@ -287,8 +287,8 @@ def summary(doc):
             ("Dashboard", "2 gráficos (estado y evolución del calibre) y comparación de períodos"),
             ("Sincronización", "WorkManager + Retrofit · verificada offline → online en emulador"),
             ("Documentación", "README, DESIGN.md, informe y 23 capturas"),
-            ("APK", "Release 1.0.24 firmada (v2), 18 MB, instalada y verificada"),
-            ("Build verificado", "app y backend en verde; 86 + 6 + 6 pruebas (main · 72285bd)"),
+            ("APK", "Release 1.0.25 firmada (v2), 22 MB, instalada y verificada"),
+            ("Build verificado", "app y backend en verde; 87 + 6 + 6 pruebas (main · 72285bd)"),
         ],
         [4.6, 12.0],
     )
@@ -618,15 +618,15 @@ def section_2(doc):
 
     doc.add_heading("2.14 APK firmada", level=2)
     doc.add_paragraph(
-        "La entrega incluye un APK release 1.0.24 firmado con un keystore propio, versionName 1.0.24 "
-        "y versionCode 25. El keystore y sus credenciales quedan fuera del repositorio, y la firma "
+        "La entrega incluye un APK release 1.0.25 firmado con un keystore propio, versionName 1.0.25 "
+        "y versionCode 26. El keystore y sus credenciales quedan fuera del repositorio, y la firma "
         "se verificó con apksigner antes de instalar el APK en el emulador."
     )
     bullets(
         doc,
         [
             "Firma APK Signature Scheme v2 con clave RSA de 2048 bits.",
-            "SHA-256 del APK: 6b3e340075493c573dd2fb895f9658ca42848313adaa1e1576dedb13947a356d.",
+            "SHA-256 del APK: 7f2009a868fb6432f340c291bbc4a88275f53e93bb261ca8693f9c7eabdceb48.",
             "Instalado y abierto en el emulador; el build release no es depurable.",
             "Incluye las cuentas demo de operador, analista y administrador en una instalación limpia.",
             "Nuevo logo AquaSample en el login y como icono adaptativo de la app.",
@@ -676,7 +676,7 @@ def section_3(doc):
         ("Consumo de APIs externas", "Completo", "Open-Meteo Marine y forecast de viento con Retrofit; oleaje, temperatura y viento guardados en Room y backend", "Coordenadas aproximadas por centro"),
         ("Persistencia offline + sync", "Completo", "Room + WorkManager + Retrofit; prueba offline → online con marca de sincronización", "Resolución de conflictos con varios dispositivos y reintentos avanzados"),
         ("Pruebas y cobertura", "Parcial", "87 unitarias (incluye ViewModels), 6 de backend y 6 instrumentadas; 100 % de la lógica evaluable", "Cobertura global 5,5 % vs 90 %; definir umbral por capa"),
-        ("APK firmada", "Completo", "Release 1.0.24 firmada con esquema v2, hash SHA-256, instalada y verificada en el emulador", "Publicar en tienda solo si se solicita"),
+        ("APK firmada", "Completo", "Release 1.0.25 firmada con esquema v2, hash SHA-256, instalada y verificada en el emulador", "Publicar en tienda solo si se solicita"),
         ("Documentación y colaboración", "Parcial", "Repositorio público, README, DESIGN.md, RELEASE.md, API/SWAGGER, openapi.json, 24 tarjetas y guía de despliegue", "URL permanente de Swagger y tablero Trello creado con credenciales"),
         ("Modificación en tiempo real", "Parcial", "Un campo nuevo se propaga por entidad, DAO, ViewModel y Compose", "Migración Room no destructiva y contrato con backend para el cambio extremo a extremo"),
     ]
@@ -719,7 +719,7 @@ def section_4(doc):
         ),
         (
             "4.3 Publicación en tienda (opcional)",
-            "El APK release 1.0.24 ya está firmado, verificado e instalado; no existe ficha de tienda ni cuenta de desarrollador.",
+            "El APK release 1.0.25 ya está firmado, verificado e instalado; no existe ficha de tienda ni cuenta de desarrollador.",
             "Si se solicita publicar, crear la ficha, la política de privacidad y la cuenta de Google Play, y subir el APK o AAB firmado.",
             [
                 "Ficha con capturas, descripción y política de privacidad.",

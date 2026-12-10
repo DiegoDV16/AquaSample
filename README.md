@@ -13,11 +13,11 @@ Aplicación Android para digitalizar el muestreo de choritos (*Mytilus chilensis
 
 | Recurso | Enlace |
 |---|---|
-| APK firmada 1.0.24 | [AquaSample-1.0.24-release.apk](https://github.com/DiegoDV16/AquaSample/raw/v1.0.24/dist/AquaSample-1.0.24-release.apk) |
+| APK firmada 1.0.25 | [AquaSample-1.0.25-release.apk](https://github.com/DiegoDV16/AquaSample/raw/v1.0.25/dist/AquaSample-1.0.25-release.apk) |
 | Backend en Render | https://aquasample-backend.onrender.com/ |
 | Swagger público | https://aquasample-backend.onrender.com/swagger-ui.html |
 | Repositorio | https://github.com/DiegoDV16/AquaSample |
-| Informe de estado v9 | [AquaSample-Estado-del-Sistema-v9.docx](docs/informe/AquaSample-Estado-del-Sistema-v9.docx) |
+| Informe de estado v9 | [AquaSample-Estado-del-Sistema-v10.docx](docs/informe/AquaSample-Estado-del-Sistema-v10.docx) |
 | OpenAPI | [docs/openapi.json](docs/openapi.json) |
 
 ## Problema y solución
@@ -306,7 +306,7 @@ Cobertura medida (JaCoCo, última ejecución):
 | `MuestraRepository` | 85,7 % |
 | `UsuarioRepository`, `CentroCultivoRepository`, `MarineRepository` | 0 % |
 
-> La pauta de defensa pide **>90 % en ViewModel/Repository**. Esa meta aún no se cumple; el README no declara una cobertura que no existe. El plan de mejora está en el informe v9.
+> La pauta de defensa pide **>90 % en ViewModel/Repository**. Esa meta aún no se cumple; el README no declara una cobertura que no existe. El plan de mejora está en el informe v10.
 
 ## Despliegue
 
@@ -351,14 +351,14 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 
 | Dato | Valor |
 |---|---|
-| Versión | 1.0.24 (`versionCode` 25) |
-| Archivo | [dist/AquaSample-1.0.24-release.apk](dist/AquaSample-1.0.24-release.apk) |
-| Tamaño | 19.427.327 bytes |
-| SHA-256 | `6b3e340075493c573dd2fb895f9658ca42848313adaa1e1576dedb13947a356d` |
+| Versión | 1.0.25 (`versionCode` 26) |
+| Archivo | [dist/AquaSample-1.0.25-release.apk](dist/AquaSample-1.0.25-release.apk) |
+| Tamaño | 22.916.583 bytes |
+| SHA-256 | `7f2009a868fb6432f340c291bbc4a88275f53e93bb261ca8693f9c7eabdceb48` |
 | Firma | APK Signature Scheme v2 |
-| Tag | `v1.0.24` |
+| Tag | `v1.0.25` |
 
-- Descarga directa: https://github.com/DiegoDV16/AquaSample/raw/v1.0.24/dist/AquaSample-1.0.24-release.apk
+- Descarga directa: https://github.com/DiegoDV16/AquaSample/raw/v1.0.25/dist/AquaSample-1.0.25-release.apk
 - Instrucciones: [docs/RELEASE.md](docs/RELEASE.md)
 - El keystore y `keystore.properties` quedan fuera del repositorio.
 
@@ -384,7 +384,7 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 
 | Requisito | Evidencia |
 |---|---|
-| App funcional | APK 1.0.24 + flujo completo en capturas (login → muestra → historial → PDF) |
+| App funcional | APK 1.0.25 + flujo completo en capturas (login → muestra → historial → PDF) |
 | Login por rol | `docs/screenshots/01-login.png`, `22-login-operador.png`, `23-login-aquasample.png` |
 | Muestreo y fotos | `04-nueva-muestra-paso1.png` a `08-validacion-foto.png` |
 | Historial y dashboard | `09-historial.png`, `19-dashboard-graficos.png`, `20-historial-comparacion.png` |
@@ -393,10 +393,10 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 | API y Swagger | `40-swagger.png`, `41-render-health.png`, [docs/API.md](docs/API.md), [docs/openapi.json](docs/openapi.json) |
 | API externa | `42-open-meteo.png`; Open-Meteo Marine/Forecast en formulario de muestra |
 | Pruebas | 87 + 6 + 6; reporte HTML en `app/build/reports/tests/` |
-| APK firmada | Hash SHA-256, tag `v1.0.24`, `docs/RELEASE.md` |
+| APK firmada | Hash SHA-256, tag `v1.0.25`, `docs/RELEASE.md` |
 | Despliegue | Render + `Dockerfile` + `render.yaml`; [docs/RENDER.md](docs/RENDER.md), `43-render-dashboard.png` |
 | Modificación en vivo | [docs/ENSAYO-MODIFICACION.md](docs/ENSAYO-MODIFICACION.md) |
-| Informe técnico | [Informe v9](docs/informe/AquaSample-Estado-del-Sistema-v9.docx) |
+| Informe técnico | [Informe v10](docs/informe/AquaSample-Estado-del-Sistema-v10.docx) |
 
 ## Documentación
 
@@ -412,7 +412,7 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 - [Ensayo de modificación en vivo](docs/ENSAYO-MODIFICACION.md)
 - [Trello](docs/TRELLO.md)
 - [Backend](backend/README.md)
-- [Informe de estado v9](docs/informe/AquaSample-Estado-del-Sistema-v9.docx)
+- [Informe de estado v9](docs/informe/AquaSample-Estado-del-Sistema-v10.docx)
 
 ## Estado y limitaciones
 

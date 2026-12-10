@@ -1,76 +1,77 @@
-# APK firmada Â· AquaSample 1.0.24
+# APK firmada · AquaSample 1.0.25
 
-**Equipo:** Diego AndrÃ©s Soto BarrÃ­a Â· Vicente Javier HernÃ¡ndez Pardo
+**Equipo:** Diego Andrés Soto Barría · Vicente Javier Hernández Pardo
 
 ## Archivo entregado
 
 | Dato | Valor |
 |---|---|
-| Archivo | `dist/AquaSample-1.0.24-release.apk` |
-| TamaÃ±o | 18.951.264 bytes |
-| `versionName` | 1.0.1 |
-| `versionCode` | 2 |
-| SHA-256 | `6b3e340075493c573dd2fb895f9658ca42848313adaa1e1576dedb13947a356d` |
+| Archivo | `dist/AquaSample-1.0.25-release.apk` |
+| Tamaño | 22.916.583 bytes |
+| `versionName` | 1.0.25 |
+| `versionCode` | 26 |
+| SHA-256 | `7f2009a868fb6432f340c291bbc4a88275f53e93bb261ca8693f9c7eabdceb48` |
 
-El hash tambiÃ©n estÃ¡ en `dist/AquaSample-1.0.24-release.apk.sha256`.
+El hash también está en `dist/AquaSample-1.0.25-release.apk.sha256`.
 
 ## Firma
 
 - Esquema: **APK Signature Scheme v2**.
-- Clave: RSA de 2048 bits, validez 10.000 dÃ­as.
-- DN del certificado:
-  `CN=AquaSample, OU=Desarrollo, O=ALDEMAR SpA, L=Castro, ST=Los Lagos, C=CL`
-- SHA-256 del certificado:
-  `09fe06b81d39eeb27d9ad8fc8134db8a6484318fd34c5595467170df097e3900`
+- Clave: RSA de 2048 bits.
+- Keystore externo: no se versiona.
+- `keystore.properties` está en `.gitignore`.
 
-VerificaciÃ³n:
+## Contenido de esta versión
+
+- Backend Render por defecto: `https://aquasample-backend.onrender.com/`.
+- Migración automática de URLs antiguas a Render.
+- Tarjetas de centro con fondo de mar difuminado (PR #13).
+- Corrección de conflicto de IDs en sincronización.
+- Diagnóstico de conexión y errores visibles.
+- Sesión persistente y JWT cifrado.
+- 87 pruebas unitarias Android + 6 backend + 6 instrumentadas.
+
+## Verificar el APK
 
 ```powershell
-$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-& "$env:LOCALAPPDATA\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs dist/AquaSample-1.0.24-release.apk
+Get-FileHash dist\AquaSample-1.0.25-release.apk -Algorithm SHA256
 ```
 
-## Keystore
+Debe coincidir con:
 
-El keystore **no se publica** en el repositorio:
-
-- Keystore: `C:\Users\diego\AquaSample-keys\aquasample-release.jks`
-- Credenciales: `keystore.properties` en la raÃ­z del proyecto (ignorado por Git)
-
-Respalda ambos archivos. Sin el keystore no se pueden publicar actualizaciones con la misma
-firma, y la contraseÃ±a no debe subirse al repositorio.
-
-## Recompilar el release
-
-1. Crea `keystore.properties` en la raÃ­z (o restaura el respaldo):
-
-```properties
-storeFile=C:/ruta/a/aquasample-release.jks
-storePassword=********
-keyAlias=aquasample
-keyPassword=********
+```text
+7f2009a868fb6432f340c291bbc4a88275f53e93bb261ca8693f9c7eabdceb48
 ```
 
-2. Compila:
+## Instalar
+
+```powershell
+adb install -r dist\AquaSample-1.0.25-release.apk
+```
+
+O copiar el APK al teléfono y permitir la instalación desde orígenes desconocidos.
+
+## Generar de nuevo
+
+Requisitos: JDK 21+, Android SDK y el keystore externo configurado en
+`keystore.properties` (fuera del repositorio).
 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:assembleRelease
 ```
 
-3. El APK queda en `app/build/outputs/apk/release/app-release.apk`.
+El APK se genera en:
 
-Si `keystore.properties` no existe, el build de release se genera sin firmar.
-
-## Instalar en el telÃ©fono
-
-La firma de release es distinta de la de debug, asÃ­ que hay que desinstalar la versiÃ³n de
-desarrollo antes de instalar esta:
-
-```powershell
-adb uninstall com.example.aquasample
-adb install dist/AquaSample-1.0.24-release.apk
+```text
+app/build/outputs/apk/release/app-release.apk
 ```
 
-La versiÃ³n release no es depurable y conserva todas las funciones de la app.
+## Verificación de firma
 
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\build-tools\37.0.0\apksigner.bat" `
+  verify --verbose --print-certs dist\AquaSample-1.0.25-release.apk
+```
+
+Debe indicar `Verified using v2 scheme: true`.
