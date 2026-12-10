@@ -1,15 +1,25 @@
 # API AquaSample
 
-Base local: `http://localhost:8080`  
-Swagger UI: `http://localhost:8080/swagger-ui.html`  
-OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+Backend público en Render:
+
+```text
+https://aquasample-backend.onrender.com/
+```
+
+| Recurso | URL |
+|---|---|
+| Health | https://aquasample-backend.onrender.com/api/health |
+| Swagger UI | https://aquasample-backend.onrender.com/swagger-ui.html |
+| OpenAPI JSON | https://aquasample-backend.onrender.com/v3/api-docs |
+| Base local | `http://localhost:8080` |
 
 ## Autenticación
 
-1. `POST /api/auth/login`
+```http
+POST /api/auth/login
+Content-Type: application/json
 
-```json
-{ "email": "admin@aquasample.cl", "password": "admin123" }
+{"email":"operador@aquasample.cl","password":"operador123"}
 ```
 
 Respuesta:
@@ -17,67 +27,132 @@ Respuesta:
 ```json
 {
   "token": "eyJhbGciOiJIUzI1NiJ9...",
-  "id": "USR-003",
-  "email": "admin@aquasample.cl",
-  "nombre": "Andrea",
-  "rolId": 3,
+  "id": "USR-001",
+  "email": "operador@aquasample.cl",
+  "nombre": "Francisca",
+  "rolId": 1,
   "expiresInMs": 28800000
 }
 ```
 
-2. Enviar el token en las demás rutas:
+Enviar el token en las demás rutas:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-Sin token, `/api/**` responde **401**. El secreto se configura con
-`AQUASAMPLE_JWT_SECRET` (mínimo 32 caracteres).
+- `/api/auth/login` y `/api/health` son públicos.
+- El resto exige JWT.
+- Un **401** indica token ausente, inválido o expirado.
+- El secreto se configura con `AQUASAMPLE_JWT_SECRET` (32+ caracteres).
+- El token dura 8 horas; la app cierra sesión al recibir 401.
 
 ## Endpoints
 
-| Método | Ruta | Descripción | Auth |
+| Método | Ruta | Descripción | Rol |
 |---|---|---|---|
-| POST | `/api/auth/login` | Login y JWT | No |
-| GET | `/api/health` | Health check | No |
-| GET | `/api/muestras` | Lista muestras (incluye tombstones) | Sí |
-| GET | `/api/muestras/{id}` | Muestra por id | Sí |
-| POST | `/api/muestras` | Crea muestra | Sí |
-| PUT | `/api/muestras/{id}` | Actualiza muestra | Sí |
+| POST | `/api/auth/login` | Login y JWT | Público |
+| GET | `/api/health` | Health check | Público |
+| GET | `/api/muestras` | Lista muestras, incluidos tombstones | JWT |
+| GET | `/api/muestras/{id}` | Muestra por ID | JWT |
+| POST | `/api/muestras` | Crea muestra | JWT |
+| PUT | `/api/muestras/{id}` | Actualiza muestra | JWT |
 | PATCH | `/api/muestras/{id}/estado?estado=VALIDADO` | Cambia estado | Analista/Admin |
-| DELETE | `/api/muestras/{id}` | Borrado lógico (tombstone) | Analista/Admin |
-| POST | `/api/fotos` | Sube foto multipart (`file`) | Sí |
-| GET | `/api/fotos/{archivo}` | Descarga foto | Sí |
-| GET | `/api/centros` | Catálogo de centros | Sí |
-| GET | `/api/tramos` | Catálogo de tramos | Sí |
-| GET | `/api/usuarios` | Usuarios del backend | Sí |
+| DELETE | `/api/muestras/{id}` | Borrado lógico | Analista/Admin |
+| POST | `/api/fotos` | Sube foto multipart | JWT |
+| GET | `/api/fotos/{archivo}` | Descarga foto | JWT |
+| GET | `/api/centros` | Lista centros | JWT |
+| GET | `/api/centros/{id}` | Detalle de centro | JWT |
+| POST | `/api/centros` | Crea centro | JWT* |
+| PUT | `/api/centros/{id}` | Actualiza centro | JWT* |
+| DELETE | `/api/centros/{id}` | Baja lógica | JWT* |
+| GET | `/api/tramos` | Lista tramos | JWT |
+| GET | `/api/tramos/{id}` | Detalle de tramo | JWT |
+| POST | `/api/tramos` | Crea tramo | JWT* |
+| PUT | `/api/tramos/{id}` | Actualiza tramo | JWT* |
+| DELETE | `/api/tramos/{id}` | Baja lógica | JWT* |
+| GET | `/api/usuarios` | Lista usuarios | JWT |
+| GET | `/api/usuarios/{id}` | Detalle de usuario | JWT |
 | POST | `/api/usuarios` | Crea usuario | Admin |
-| PATCH | `/api/usuarios/{id}/estado` | Activa/desactiva usuario | Admin |
+| PATCH | `/api/usuarios/{id}/estado` | Activa/desactiva | Admin |
+
+El ID de muestra incluye `#`, por lo que en una URL se envía como `%23`:
+`/api/muestras/%23M-0001`.
+
+## Estados de una muestra
+
+| Estado | Significado |
+|---|---|
+| `PENDIENTE` | Registrada, esperando validación |
+| `COMPLETADO` | Operador terminó el registro |
+| `VALIDADO` | Analista/admin aprobó |
+| `RECHAZADO` | Analista/admin rechazó |
+
+`PENDIENTE` es un estado de **validación**, no de sincronización. Una muestra
+puede estar sincronizada y seguir `PENDIENTE` hasta que la validen.
 
 ## Permisos
 
-- **Operador**: registrar y editar muestras, subir fotos, consultar catálogos.
-- **Analista**: todo lo anterior + validar y eliminar muestras.
-- **Admin**: todo + gestionar usuarios.
+- **Operador:** crear/editar muestras, subir fotos, consultar catálogos.
+- **Analista:** todo lo anterior + validar y eliminar muestras.
+- **Admin:** todo + gestionar usuarios y catálogos.
 
-La API responde **403** cuando el rol no alcanza.
+\* Centros y tramos exigen JWT, pero el backend no limita la mutación por rol;
+la app solo muestra **Catálogos** al administrador. La gestión de usuarios sí está
+restringida a ADMIN con @PreAuthorize.
+
+La API responde **403** si el rol no alcanza o el usuario está inactivo.
 
 ## Ejemplo con curl
 
 ```powershell
+$body = '{"email":"admin@aquasample.cl","password":"admin123"}'
+$body | Set-Content login.json -Encoding utf8
+
 $login = curl.exe -s -X POST -H "Content-Type: application/json" `
-  --data-binary '@login.json' http://localhost:8080/api/auth/login | ConvertFrom-Json
+  --data-binary '@login.json' `
+  https://aquasample-backend.onrender.com/api/auth/login | ConvertFrom-Json
 
 curl.exe -H "Authorization: Bearer $($login.token)" `
-  http://localhost:8080/api/muestras
+  https://aquasample-backend.onrender.com/api/muestras
+```
+
+## Muestra con calibre opcional
+
+`calibreMatrix` puede ir vacío y `averageCalibre` en `0`. La app y el PDF lo
+muestran como “Sin calibre”.
+
+```json
+{
+  "id": "#M-0100",
+  "centroId": 1,
+  "tren": "Tren 01",
+  "linea": "L-01",
+  "tramoLongitudCm": "150",
+  "conteoManual": 25,
+  "calibreMatrix": "[]",
+  "averageCalibre": 0,
+  "fotos": "[]",
+  "estado": "PENDIENTE",
+  "sincronizado": false,
+  "operatorAlias": "Operador"
+}
 ```
 
 ## Códigos de error
 
 | Código | Significado |
 |---|---|
-| 400 | Datos inválidos |
+| 400 | Datos inválidos o JSON mal formado |
 | 401 | Sin token, token expirado o credenciales incorrectas |
-| 403 | Usuario inactivo |
+| 403 | Rol insuficiente o usuario inactivo |
 | 404 | Recurso inexistente |
-| 409 | Muestra duplicada |
+| 409 | ID de muestra duplicado |
+| 413 | Foto mayor a 10 MB |
+| 500 | Error interno |
+
+## OpenAPI
+
+- Contrato snapshot: [`openapi.json`](openapi.json)
+- Colección Postman: [`../postman/`](../postman/)
+- Guía Swagger: [`SWAGGER.md`](SWAGGER.md)

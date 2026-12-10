@@ -110,6 +110,7 @@ Login
       ├── Muestras          (todos) ──► Detalle de muestra
       ├── Nueva muestra     (operador, desde Inicio o Historial)
       ├── Personal          (administrador)
+      ├── Catálogos         (administrador)
       └── Perfil            (todos)
 ```
 
@@ -207,7 +208,7 @@ permite forzar la sincronización.
 
 - `PdfReportGenerator` arma un informe A4 con `PdfDocument` (sin dependencias
   externas): identificación, ubicación, conteo manual y asistido, matriz de
-  calibre, observaciones, etiquetas y una página con la primera fotografía.
+  calibre opcional, observaciones, etiquetas y **una página por cada fotografía**.
 - El detalle lo genera en `Dispatchers.IO`, lo guarda en `cacheDir/reportes/` y lo
   comparte con `FileProvider` mediante un `Intent.ACTION_SEND`.
 
@@ -229,8 +230,8 @@ permite forzar la sincronización.
 - `centros_cultivo` (1:N) `muestras`
 - `tramos` (1:N) `muestras`
 - `usuarios` (1:N) `muestras`
-- `muestras`: centro, tramo, ubicación, conteo, matriz de calibre (30 valores
-  serializados), promedio, fotos, observaciones, etiquetas, fecha, estado
+- `muestras`: centro, tramo, ubicación, conteo, matriz de calibre opcional (hasta
+  30 valores serializados), promedio, fotos, observaciones, etiquetas, fecha, estado
   (`PENDIENTE` / `COMPLETADO` / `VALIDADO`) y sincronización.
 
 ---

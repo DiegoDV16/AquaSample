@@ -17,7 +17,7 @@ Aplicación Android para digitalizar el muestreo de choritos (*Mytilus chilensis
 | Backend en Render | https://aquasample-backend.onrender.com/ |
 | Swagger público | https://aquasample-backend.onrender.com/swagger-ui.html |
 | Repositorio | https://github.com/DiegoDV16/AquaSample |
-| Informe de estado v9 | [AquaSample-Estado-del-Sistema-v13.docx](docs/informe/AquaSample-Estado-del-Sistema-v13.docx) |
+| Informe de estado v13 | [AquaSample-Estado-del-Sistema-v13.docx](docs/informe/AquaSample-Estado-del-Sistema-v13.docx) |
 | OpenAPI | [docs/openapi.json](docs/openapi.json) |
 
 ## Problema y solución
@@ -220,7 +220,7 @@ backend/                     API Spring Boot
   src/test/                  6 pruebas backend
 docs/                        Documentación, capturas e informes
   screenshots/               Evidencia visual
-  informe/                   Informe de estado v2–v9
+  informe/                   Informe de estado v2–v13
   API.md, SWAGGER.md, SYNC.md, RENDER.md, RELEASE.md
 postman/                     Colección de la API
 Dockerfile                   Imagen para Render
@@ -369,7 +369,7 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 - Contraseñas locales con PBKDF2-HMAC-SHA256 (120 000 iteraciones).
 - Token en `EncryptedSharedPreferences` con Android Keystore.
 - Cierre de sesión automático ante 401.
-- Roles: operador crea/edita; analista/admin valida y elimina; admin gestiona usuarios.
+- Roles: operador crea/edita; analista/admin valida y elimina; admin gestiona usuarios y catálogos.
 - Datos de demostración ficticios; no usar información real de ALDEMAR.
 
 ## Credenciales de demostración
@@ -401,18 +401,20 @@ docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
 ## Documentación
 
 - [Diseño y arquitectura](docs/DESIGN.md)
+- [Usuarios, roles y vistas](docs/USUARIOS-ROLES.md)
 - [API y autenticación](docs/API.md)
 - [Swagger y OpenAPI](docs/SWAGGER.md)
 - [Sincronización en el teléfono](docs/SYNC.md)
 - [Despliegue en Render](docs/RENDER.md)
 - [Conectar la app con el backend](docs/DEPLOY.md)
 - [APK y firma](docs/RELEASE.md)
+- [Historial de versiones](docs/CHANGELOG.md)
 - [Verificación E2E](docs/VERIFICACION-E2E.md)
 - [Verificación final](docs/VERIFICACION-FINAL.md)
 - [Ensayo de modificación en vivo](docs/ENSAYO-MODIFICACION.md)
 - [Trello](docs/TRELLO.md)
 - [Backend](backend/README.md)
-- [Informe de estado v9](docs/informe/AquaSample-Estado-del-Sistema-v13.docx)
+- [Informe de estado v13](docs/informe/AquaSample-Estado-del-Sistema-v13.docx)
 
 ## Estado y limitaciones
 

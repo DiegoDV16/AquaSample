@@ -1,17 +1,28 @@
 # Swagger y OpenAPI
 
-## Local
+## Backend público (Render)
 
-Con el backend corriendo:
+| Recurso | URL |
+|---|---|
+| Swagger UI | https://aquasample-backend.onrender.com/swagger-ui.html |
+| OpenAPI JSON | https://aquasample-backend.onrender.com/v3/api-docs |
+| Health | https://aquasample-backend.onrender.com/api/health |
+
+Render Free puede tardar 30–60 s en despertar. Abre `/api/health` antes de la
+demo y espera el `200`.
+
+## Local
 
 ```powershell
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat -p backend run
 ```
 
-- Swagger UI: **http://localhost:8080/swagger-ui.html**
-- OpenAPI JSON: **http://localhost:8080/v3/api-docs**
-- Health: **http://localhost:8080/api/health**
+| Recurso | URL |
+|---|---|
+| Swagger UI | `http://localhost:8080/swagger-ui.html` |
+| OpenAPI JSON | `http://localhost:8080/v3/api-docs` |
+| Health | `http://localhost:8080/api/health` |
 
 El snapshot del contrato está en [`openapi.json`](openapi.json); sirve para
 revisar la API sin levantar el backend.
@@ -28,38 +39,33 @@ revisar la API sin levantar el backend.
 3. En `curl`:
 
 ```powershell
-curl.exe -H "Authorization: Bearer TU_TOKEN" http://localhost:8080/api/muestras
+curl.exe -H "Authorization: Bearer TU_TOKEN" `
+  https://aquasample-backend.onrender.com/api/muestras
 ```
 
-Swagger UI aún no declara el esquema Bearer, por lo que no muestra el botón
+Swagger UI **no declara el esquema Bearer**, así que no muestra el botón
 **Authorize**. Los endpoints protegidos se prueban con `curl` o agregando el
 esquema al `OpenApiConfig`.
 
-## URL pública temporal (demo)
+## Flujo recomendado para la defensa
 
-Para mostrar Swagger desde otro equipo sin desplegar en la nube, con el backend
-local corriendo:
+1. Abrir `/api/health` y mostrar `{"status":"ok"}`.
+2. Abrir Swagger y mostrar las etiquetas:
+   - Fotos
+   - Usuarios
+   - Muestras
+   - Centros
+   - Tramos
+3. Ejecutar un `GET /api/muestras` con `curl` y token.
+4. Mostrar el mismo dato en la app Android.
+5. Explicar que las fotos se sirven con JWT.
 
-```powershell
-ssh -T -R 80:localhost:8080 serveo.net
-```
+## Problemas comunes
 
-La terminal entrega una URL como:
-
-```text
-https://<subdominio>.serveousercontent.com
-```
-
-Agrega `/swagger-ui.html` para abrir Swagger. La URL vive mientras el túnel y el
-PC estén activos; no sirve para producción.
-
-## URL pública permanente
-
-Sigue [`DEPLOY.md`](DEPLOY.md) y el `render.yaml`. Al terminar:
-
-```text
-https://aquasample-backend.onrender.com/swagger-ui.html
-```
-
-Render plan gratuito no incluye disco: H2 y `uploads/` se pierden al reiniciar.
-Para uso real agrega un volumen persistente o migra a PostgreSQL.
+| Síntoma | Causa |
+|---|---|
+| 503 “Application loading” | Render dormido; esperar |
+| 401 | Falta token o expiró |
+| 403 | Rol insuficiente |
+| 404 en `/` | La raíz no existe; usar `/swagger-ui.html` |
+| Datos desaparecen | Plan Free sin disco persistente |

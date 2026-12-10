@@ -1,74 +1,145 @@
 # AquaSample · Backend
 
-API REST en Spring Boot para el registro, consulta y validación de muestras de
-choritos. Es el complemento del cliente Android del repositorio.
+API REST en Spring Boot para registrar, consultar y validar muestras de choritos.
+Es el complemento del cliente Android del repositorio y está desplegada en Render.
 
-## Requisitos
+## Estado actual
 
-- JDK 21 o superior (el proyecto compila con `--release 21`).
-- El Gradle Wrapper del repositorio (`gradlew.bat` en Windows, `./gradlew` en Linux/macOS).
+| Dato | Valor |
+|---|---|
+| Framework | Spring Boot 3.5.16 |
+| Java | 21 |
+| Persistencia | H2 en archivo + Flyway |
+| Seguridad | JWT + BCrypt |
+| Documentación | springdoc-openapi / Swagger UI |
+| Tests | 6 |
+| Deploy | https://aquasample-backend.onrender.com/ |
+| Health | https://aquasample-backend.onrender.com/api/health |
 
-## Cómo ejecutarlo
+## Ejecutar localmente
 
-```bash
-# desde la raíz del repositorio
+```powershell
+# Desde la raíz del repositorio
+$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat -p backend run
 ```
-
-La API queda disponible en `http://localhost:8080`.
 
 | Recurso | URL |
 |---|---|
 | API | `http://localhost:8080/api/muestras` |
 | Swagger UI | `http://localhost:8080/swagger-ui.html` |
 | OpenAPI JSON | `http://localhost:8080/v3/api-docs` |
-| Consola H2 | `http://localhost:8080/h2-console` (JDBC `jdbc:h2:file:./data/aquasample`, usuario `sa`, sin contraseña) |
+| Health | `http://localhost:8080/api/health` |
+| H2 Console | `http://localhost:8080/h2-console` |
 
-Desde el emulador Android se recomienda un túnel de ADB para evitar el NAT y el
-firewall de Windows:
+H2 local: JDBC `jdbc:h2:file:./data/aquasample`, usuario `sa`, sin contraseña.
+La consola está deshabilitada en el perfil `prod` de Render.
 
-```bash
-adb reverse tcp:8080 tcp:8080
+## Autenticación
+
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{"email":"admin@aquasample.cl","password":"admin123"}
 ```
 
-La app apunta a `http://127.0.0.1:8080/`; con el túnel activo llega al backend del
-PC. En un teléfono físico también sirve `adb reverse`, o bien cambiar la URL por la
-IP de la máquina en la red local (por ejemplo `http://192.168.1.50:8080/`) y
-recompilar.
+Respuesta:
 
-La base H2 se guarda en `backend/data/` y se crea sola al arrancar. Los datos de
-demostración (3 centros, 3 usuarios y 8 muestras) se cargan si las tablas están vacías.
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiJ9...",
+  "id": "USR-003",
+  "email": "admin@aquasample.cl",
+  "nombre": "Andrea",
+  "rolId": 3,
+  "expiresInMs": 28800000
+}
+```
+
+Enviar en las demás rutas:
+
+```http
+Authorization: Bearer <token>
+```
+
+- `/api/auth/login` y `/api/health` son públicos.
+- El resto de `/api/**` exige JWT.
+- El secreto se configura con `AQUASAMPLE_JWT_SECRET` (32+ caracteres).
+- Un 401 indica token ausente, inválido o expirado.
+
+## Roles
+
+| Rol | ID | Puede |
+|---|---|---|
+| Operador | 1 | Crear/editar muestras, subir fotos, consultar catálogos |
+| Analista | 2 | Todo lo anterior + validar y eliminar muestras |
+| Administrador | 3 | Todo + gestionar usuarios y catálogos |
+
+La API responde **403** si el rol no alcanza o el usuario está inactivo.
 
 ## Endpoints
 
 ### Muestras
 
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/muestras` | Lista, incluidos tombstones | JWT |
+| GET | `/api/muestras/{id}` | Muestra por ID (`#` como `%23`) | JWT |
+| POST | `/api/muestras` | Crea una muestra (201) | JWT |
+| PUT | `/api/muestras/{id}` | Actualiza una muestra | JWT |
+| PATCH | `/api/muestras/{id}/estado?estado=VALIDADO` | Cambia estado | Analista/Admin |
+| DELETE | `/api/muestras/{id}` | Borrado lógico | Analista/Admin |
+
+Estados: `PENDIENTE`, `COMPLETADO`, `VALIDADO`, `RECHAZADO`.
+Una muestra nueva nace `PENDIENTE` hasta que el analista la valide.
+
+### Fotos
+
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/muestras?estado=&q=` | Lista ordenada por fecha, con filtros opcionales |
-| GET | `/api/muestras/{id}` | Obtiene una muestra (el `#` se envía como `%23`) |
-| POST | `/api/muestras` | Crea una muestra (201) |
-| PUT | `/api/muestras/{id}` | Actualiza los datos |
-| PATCH | `/api/muestras/{id}/estado?estado=VALIDADO` | Cambia el estado de revisión |
-| DELETE | `/api/muestras/{id}` | Elimina (204) |
+| POST | `/api/fotos` | Multipart `file`, máximo 10 MB |
+| GET | `/api/fotos/{archivo}` | Descarga la imagen con JWT |
 
-Estados aceptados: `PENDIENTE`, `COMPLETADO`, `VALIDADO`, `RECHAZADO`.
+Formatos: JPG, JPEG, PNG y WebP. En Render Free el filesystem es efímero.
 
-### Centros y usuarios
+### Centros
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET/POST | `/api/centros` | Lista y crea centros de cultivo |
-| GET/PUT/DELETE | `/api/centros/{id}` | Consulta, actualiza y elimina |
-| GET/POST | `/api/usuarios` | Lista y crea cuentas |
-| GET | `/api/usuarios/{id}` | Consulta una cuenta |
-| PATCH | `/api/usuarios/{id}/estado?estado=ACTIVO` | Activa o desactiva |
+| GET | `/api/centros` | Lista |
+| GET | `/api/centros/{id}` | Detalle |
+| POST | `/api/centros` | Crea |
+| PUT | `/api/centros/{id}` | Actualiza |
+| DELETE | `/api/centros/{id}` | Baja lógica |
+
+### Tramos
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/tramos` | Lista |
+| GET | `/api/tramos/{id}` | Detalle |
+| POST | `/api/tramos` | Crea |
+| PUT | `/api/tramos/{id}` | Actualiza |
+| DELETE | `/api/tramos/{id}` | Baja lógica |
+
+> Centros y tramos exigen JWT, pero el backend no restringe la mutación por rol;
+> la app solo muestra **Catálogos** al administrador. La gestión de usuarios sí
+> está limitada a `ADMIN` con `@PreAuthorize`.
+
+### Usuarios
+
+| Método | Ruta | Descripción | Rol |
+|---|---|---|---|
+| GET | `/api/usuarios` | Lista | JWT |
+| GET | `/api/usuarios/{id}` | Detalle | JWT |
+| POST | `/api/usuarios` | Crea | Admin |
+| PATCH | `/api/usuarios/{id}/estado` | Activa/desactiva | Admin |
 
 ## Modelo de muestra
 
-La entidad replica la tabla local de la app Android para que la sincronización sea
-directa. Los campos `calibreMatrix`, `fotos` y `tags` se guardan como texto JSON,
-igual que en Room:
+Los campos `calibreMatrix`, `fotos` y `tags` se guardan como JSON textual, igual
+que en Room. `calibreMatrix` puede venir vacío: el calibre es opcional.
 
 ```json
 {
@@ -83,8 +154,8 @@ igual que en Room:
   "calibreMatrix": "[34.0,35.0]",
   "averageCalibre": 34.5,
   "photoCount": 1,
-  "fotos": "[]",
-  "observaciones": "Prueba de API",
+  "fotos": "[\"/api/fotos/uuid.jpg\"]",
+  "observaciones": "Muestra de prueba",
   "tags": "[]",
   "estado": "PENDIENTE",
   "sincronizado": false,
@@ -92,31 +163,40 @@ igual que en Room:
 }
 ```
 
-## Estado actual y pendientes
+## Persistencia y migraciones
 
-Implementado:
+- H2 en archivo (`AQUASAMPLE_DB_URL` configurable).
+- Flyway con baseline para bases existentes y esquema idempotente.
+- `ddl-auto=validate`: Hibernate no crea tablas.
+- Datos demo: 3 centros, 3 usuarios y 8 muestras si las tablas están vacías.
+- Fotos en `AQUASAMPLE_UPLOAD_DIR` (por defecto `uploads/`).
 
-- CRUD completo de muestras, centros y usuarios.
-- Filtros por estado y texto, cambio de estado y validación con Bean Validation.
-- Swagger/OpenAPI, CORS y consola H2.
-- Datos de demostración.
+## Tests
 
-Pendiente:
+```powershell
+.\gradlew.bat -p backend test
+```
 
-- Autenticación y autorización por rol (hoy la API es abierta).
-- Migraciones versionadas (Flyway/Liquibase) en lugar de `ddl-auto=update`.
-- Endpoint de sincronización por lote y resolución de conflictos.
-- Pruebas de integración con `MockMvc` y Testcontainers.
+Incluye:
 
+- `JwtServiceTest`: emisión, validación, expiración y rechazo de tokens.
+- `MuestraServiceTest`: creación, duplicados, actualización y estado.
 
-## Fotos
+Resultado actual: **6/6 en verde**.
 
-- POST /api/fotos (multipart, campo file) guarda una foto y devuelve el path.
-- GET /api/fotos/{archivo} sirve la imagen.
-- Tamano maximo: 10 MB; formatos jpg, jpeg, png y webp.
+## Docker y Render
 
-## Autenticacion
+```powershell
+docker build -t aquasample-backend .
+docker run -p 8080:8080 -e AQUASAMPLE_JWT_SECRET=change-me aquasample-backend
+```
 
-- POST /api/auth/login con email y password devuelve un JWT.
-- Enviar `Authorization: Bearer <token>` en las demas rutas /api/**.
-- Secreto configurable con AQUASAMPLE_JWT_SECRET (32+ caracteres).
+Render usa el `Dockerfile` y `render.yaml` de la raíz; ver
+[`docs/RENDER.md`](../docs/RENDER.md).
+
+## Limitaciones
+
+- Plan Free: cold start de 30–60 s y sin disco persistente.
+- H2 y fotos se pierden en cada redeploy sin volumen.
+- No hay rate limiting ni refresh tokens.
+- No hay CI/CD más allá del auto-deploy de Render.

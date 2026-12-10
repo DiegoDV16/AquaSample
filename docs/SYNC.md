@@ -44,6 +44,15 @@ Desde 1.0.21, la tarjeta de pendientes muestra el motivo:
 - “Sesión expirada. Inicia sesión nuevamente.”
 - “El servidor rechazó #M-… (400/403/409).”
 
+### Pendiente de sincronizar ≠ estado PENDIENTE
+
+- **Tarjeta “muestras sin sincronizar”**: el teléfono aún no marcó la muestra como
+  subida. Se resuelve con **Sincronizar**.
+- **Chip de estado `PENDIENTE`**: la muestra ya está en el backend, pero espera la
+  validación de un analista/admin. Es parte del flujo normal.
+
+Una muestra puede estar sincronizada y seguir `PENDIENTE` hasta que la validen.
+
 ## 4. 401
 
 Si el JWT expiró:
@@ -56,6 +65,10 @@ Si el JWT expiró:
 
 La muestra sube primero la foto. Si la foto es muy grande o falla la red, la
 muestra queda pendiente y se reintenta.
+
+El **respaldo local** no se sincroniza: exporta un ZIP `.aquabackup` con muestras,
+catálogos y fotos. Desde 1.0.27 el `FileProvider` incluye `cache/respaldos/`, por
+lo que compartir el archivo ya no cierra la app.
 
 ## 6. Comandos útiles
 

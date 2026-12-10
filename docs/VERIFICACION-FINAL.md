@@ -1,6 +1,6 @@
 # Verificación final de AquaSample
 
-Fecha de corte: 23/11/2026 · `main` en el commit de esta rama.
+Fecha de corte: 10/12/2026 · APK 1.0.28 · backend Render activo.
 
 ## Matriz de funcionalidad
 
@@ -11,12 +11,21 @@ Fecha de corte: 23/11/2026 · `main` en el commit de esta rama.
 | Fotos compartidas | Subida `POST /api/fotos` y descarga a `files/muestras` | ✅ |
 | Clima | Open-Meteo Marine + viento; guardado en Room y backend | ✅ |
 | Edición | Diálogo de conteo/calibre/observaciones; PUT al backend | ✅ |
-| Reportes | PDF por muestra y consolidado; CSV para Excel | ✅ |
-| Sincronización | Push, pull, tombstones, conflicto validado | ✅ |
+| Calibre opcional | Se puede guardar sin mediciones; PDF/CSV muestran “Sin calibre” | ✅ |
+| Reportes | PDF por muestra con **todas las fotos**; consolidado con anexo fotográfico; CSV | ✅ |
+| Sincronización | Push, pull, tombstones, conflicto de IDs | ✅ |
 | Notificaciones | Canal de pendientes y validadas | ✅ |
-| Respaldo | ZIP `.aquabackup` con fotos y catálogos | ✅ |
+| Respaldo | ZIP `.aquabackup`; FileProvider incluye `cache/respaldos/` | ✅ |
 | Seguridad | JWT + BCrypt; `/api/**` protegido | ✅ |
-| Pruebas | 64 app + 6 backend + 6 instrumentadas | ✅ |
+| Render | Backend Docker en Render, URL por defecto en la app | ✅ |
+| Pruebas | 87 app + 6 backend + 6 instrumentadas | ✅ |
+
+## Correcciones recientes
+
+| Versión | Corrección |
+|---|---|
+| 1.0.27 | Exportar respaldo ya no cierra la app (FileProvider) |
+| 1.0.28 | Calibre opcional; no exige las 30 mediciones |
 
 ## Comandos de reproducción
 
@@ -45,7 +54,7 @@ POST /api/auth/login (mala clave)  -> 401
 
 ## Prueba de humo con APK firmada
 
-- [x] APK 1.0.16 instalada sobre una instalación limpia.
+- [x] APK 1.0.28 instalada sobre una instalación limpia.
 - [x] Login con `admin@aquasample.cl`.
 - [x] Inicio muestra el panel y las tarjetas de resumen.
 - [x] La app no se cierra al abrir Inicio.
@@ -94,8 +103,9 @@ Detalle: [`VERIFICACION-E2E.md`](VERIFICACION-E2E.md).
 
 ## Limitaciones conocidas
 
-1. **Cobertura global 4,2 %**: Compose y Room generan mucho código; la lógica
-   evaluable está cubierta, pero no el 90 % global.
+1. **Cobertura global ~5,5 %**: Compose y Room generan mucho código; la lógica
+   evaluable está cubierta parcialmente, pero no el 90 % global ni el 90 % de
+   ViewModel/Repository que pide la pauta.
 2. **Persistencia en Render**: el plan gratuito no tiene disco; H2 y `uploads/`
    se pierden en cada redeploy. Flyway ya versiona el esquema.
 3. **HTTPS y secretos**: falta forzar HTTPS y rotar `AQUASAMPLE_JWT_SECRET` en
