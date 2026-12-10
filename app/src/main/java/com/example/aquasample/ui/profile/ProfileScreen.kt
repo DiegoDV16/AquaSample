@@ -156,7 +156,14 @@ fun ProfileScreen(
                     BackupManager(context, (context.applicationContext as AquaApplication).container).export()
                 }
             }.onSuccess { file ->
-                shareBackup(context, file)
+                runCatching { shareBackup(context, file) }
+                    .onFailure { error ->
+                        Toast.makeText(
+                            context,
+                            "Respaldo creado, pero no se pudo compartir: ${error.localizedMessage}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
             }.onFailure { error ->
                 Toast.makeText(
                     context,
@@ -437,7 +444,7 @@ fun ProfileContent(
 
             Spacer(Modifier.height(Spacing.sm))
             Text(
-                text = "AquaSample 1.0.26",
+                text = "AquaSample 1.0.27",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -631,6 +638,7 @@ private fun shareBackup(context: Context, file: File) {
         putExtra(Intent.EXTRA_STREAM, uri)
         putExtra(Intent.EXTRA_SUBJECT, "Respaldo AquaSample")
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     context.startActivity(Intent.createChooser(intent, "Compartir respaldo"))
 }
